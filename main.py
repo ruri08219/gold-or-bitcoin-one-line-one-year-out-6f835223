@@ -66,6 +66,11 @@ def main() -> None:
         f.write(ENTRY)
     os.chmod(tmp_path, 0o644)
     os.replace(tmp_path, "/output/entry.txt")
+    # Verify the round-trip: the bytes on disk must equal the entry that
+    # passed validation, so a partial or corrupted write is never silent.
+    with open("/output/entry.txt", "r", encoding="utf-8", newline="") as f:
+        if f.read() != ENTRY:
+            sys.exit("entry invalid: written file does not match validated entry")
 
 
 if __name__ == "__main__":
